@@ -24,7 +24,7 @@ You need to install the following software:
  * Java JDK 8 
  * Eclipse 
  * SBT 
- * Mercurial
+ * Git
 
 Here are the installation instructions:
 
@@ -32,7 +32,7 @@ Here are the installation instructions:
 echo "deb https://dl.bintray.com/sbt/debian /" | sudo tee -a /etc/apt/sources.list.d/sbt.list
 sudo apt-key adv --keyserver hkp://keyserver.ubuntu.com:80 --recv 2EE0EA64E40A89B84B2DF73499E82A75642AC823
 sudo apt-get update
-sudo apt-get install openjdk-8-jdk mercurial sbt sysstat
+sudo apt-get install openjdk-11-jdk git sbt sysstat
 ```
 
 Point your browser (in Linux) to http://www.eclipse.org/downloads/eclipse-packages/ and select "Eclipse IDE for Java EE Developers". When the download is complete, run
@@ -53,13 +53,13 @@ sudo mkdir -p /opt/codecheck
 sudo chown `whoami` /opt/codecheck
 cd /opt/codecheck
 tar xvf ~/Downloads/codecheck.tar.gz
-echo "JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64/" > codecheck.env 
+echo "JAVA_HOME=/usr/lib/jvm/java-11-openjdk-amd64/" > codecheck.env 
 ```
 Now build the server: 
 
 ```
 cd
-hg clone https://bitbucket.org/cayhorstmann/play-codecheck
+git clone https://github.com/cayhorstmann/play-codecheck
 cd play-codecheck
 sbt run
 ```
@@ -89,7 +89,7 @@ Instructions for running the debugger are at https://www.playframework.com/docum
 
 # Server instructions
 
-Create a new Ubuntu 16.04 instance (Google Compute Engine: Follow the quickstart at https://cloud.google.com/compute/docs/quickstart-linux, but choose Ubuntu 16.04 LTS instead of Debian.)
+Create a new Ubuntu 18.04 instance (Google Compute Engine: Follow the quickstart at https://cloud.google.com/compute/docs/quickstart-linux, but choose Ubuntu 18.04 LTS instead of Debian.)
 
 Install the gcloud command-line tools as described in https://cloud.google.com/sdk/docs/quickstart-debian-ubuntu
 
@@ -106,15 +106,10 @@ sudo su ubuntu
 sudo mkdir /opt/codecheck
 sudo chown ubuntu /opt/codecheck
 
-sudo apt -y -q install openjdk-8-jdk-headless unzip mercurial libxi6 libxtst6 libxrender1 apparmor-utils g++ python3 python3-pillow
-
-sudo ln -s /usr/lib/jvm/java-8-openjdk-amd64 /opt/jdk1.8.0
-
-cd /tmp
-wget -q https://downloads.typesafe.com/typesafe-activator/1.3.12/typesafe-activator-1.3.12-minimal.zip
-unzip typesafe-activator*zip
-rm typesafe-activator*zip
-sudo mv activator* /opt/activator
+echo "deb https://dl.bintray.com/sbt/debian /" | sudo tee -a /etc/apt/sources.list.d/sbt.list
+sudo apt-key adv --keyserver hkp://keyserver.ubuntu.com:80 --recv 2EE0EA64E40A89B84B2DF73499E82A75642AC823
+sudo apt-get update
+sudo apt -y -q install openjdk-11-jdk-headless unzip git sbt libxi6 libxtst6 libxrender1 apparmor-utils g++ python3 python3-pillow
 
 wget -q $CODECHECK_URL/codecheck.tar.gz
 tar xf codecheck.tar.gz -C /opt/codecheck 
@@ -122,9 +117,7 @@ rm codecheck.tar.gz
 chmod +x /opt/codecheck/{codecheck,comprog,runprog,killold}
 
 cd
-hg clone https://bitbucket.org/cayhorstmann/play-codecheck
-
-
+git clone https://github.com/cayhorstmann/play-codecheck
 ```
 
 Copy your s3.properties to `/opt/codecheck`, for example like this:
@@ -140,8 +133,8 @@ Each time you want to stop, rebuild, and start the server, run these commands:
 ```
 pkill -9 java
 cd /home/ubuntu/play-codecheck
-hg pull -u https://bitbucket.org/cayhorstmann/play-codecheck
-/opt/activator/bin/activator run
+git pull
+sbt run
 ```
 
 # Static IP Address
